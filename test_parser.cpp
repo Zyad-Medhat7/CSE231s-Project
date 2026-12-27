@@ -1,13 +1,16 @@
-// test_parser.cpp - tests the parsing functions with sample input
 #include <iostream>
 #include <string>
-#include "parser.h"
+#include "matrix_core.h"
 
 using namespace std;
 
+bool parseComplex(const string& text, float& re, float& im);
+bool parseMatrix(const string& text, Matrix& m);
+bool parsePositiveInt(const string& text, int& out);
+
 static int passed = 0;
 static int total = 0;
-static Matrix m;  // static: the struct is large
+static Matrix m;
 
 static void check(const string& name, bool condition) {
     total++;
@@ -30,7 +33,6 @@ static void testBadMatrix(const string& text) {
     check("parseMatrix rejects \"" + text + "\"", !parseMatrix(text, m));
 }
 
-// Builds a rows x cols matrix of ones, to test the size limit
 static string makeMatrix(int rows, int cols) {
     string s = "[";
     for (int i = 0; i < rows; i++) {
@@ -52,38 +54,38 @@ int main() {
     testComplex("3-i", 3, -1);
     testComplex("-1.5-2.5j", -1.5f, -2.5f);
 
-    const char* badNumbers[] = {"", "+", "abc", "1.2.3", "3+", "3+4",
-                                "4i+3", "3++4i", "2i3", "nan", "1e999"};
+    const char* badNumbers[] = { "", "+", "abc", "1.2.3", "3+", "3+4",
+                                "4i+3", "3++4i", "2i3", "nan", "1e999" };
     for (const char* text : badNumbers) testBadComplex(text);
 
     bool ok = parseMatrix("[10 2.13 3;-5 0 4;16.5 1 8]", m);
-    check("3x3 matrix", ok && m.rows == 3 && m.cols == 3 &&
-          m.re[0][1] == 2.13f && m.re[1][0] == -5 && m.re[2][2] == 8);
+    check("3x3 matrix", ok && m.getRows() == 3 && m.getCols() == 3 &&
+        m.getReal(0, 1) == 2.13f && m.getReal(1, 0) == -5 && m.getReal(2, 2) == 8);
 
     ok = parseMatrix("[1+2i -i;3 4.5j]", m);
-    check("complex matrix", ok && m.rows == 2 && m.cols == 2 &&
-          m.re[0][0] == 1 && m.im[0][0] == 2 && m.im[0][1] == -1 &&
-          m.re[1][0] == 3 && m.im[1][1] == 4.5f);
+    check("complex matrix", ok && m.getRows() == 2 && m.getCols() == 2 &&
+        m.getReal(0, 0) == 1 && m.getImag(0, 0) == 2 && m.getImag(0, 1) == -1 &&
+        m.getReal(1, 0) == 3 && m.getImag(1, 1) == 4.5f);
 
-    const char* badMatrices[] = {"", "[]", "1 2;3 4", "[1 2;3 4", "1 2]",
+    const char* badMatrices[] = { "", "[]", "1 2;3 4", "[1 2;3 4", "1 2]",
                                  "[1 -2.5 10;4 5.2]", "[1 2;]", "[;1 2]",
                                  "[1 2;;3 4]", "[1,2]", "[1 a]", "[[1 2]]",
-                                 "[1 2] 3"};
+                                 "[1 2] 3" };
     for (const char* text : badMatrices) testBadMatrix(text);
 
     ok = parseMatrix(makeMatrix(100, 100), m);
-    check("100x100 accepted", ok && m.rows == 100 && m.cols == 100);
+    check("100x100 accepted", ok && m.getRows() == 100 && m.getCols() == 100);
     check("101 rows rejected", !parseMatrix(makeMatrix(101, 1), m));
     check("101 columns rejected", !parseMatrix(makeMatrix(1, 101), m));
 
     int x;
     check("power 2", parsePositiveInt("2", x) && x == 2);
     check("power 15", parsePositiveInt(" 15\r", x) && x == 15);
-    const char* badPowers[] = {"", "0", "-2", "2.5", "2.0", "abc", "3a",
-                               "99999999999"};
+    const char* badPowers[] = { "", "0", "-2", "2.5", "2.0", "abc", "3a",
+                               "99999999999" };
     for (const char* text : badPowers)
         check(string("parsePositiveInt rejects \"") + text + "\"",
-              !parsePositiveInt(text, x));
+            !parsePositiveInt(text, x));
 
     cout << passed << " / " << total << " tests passed" << endl;
     return passed == total ? 0 : 1;

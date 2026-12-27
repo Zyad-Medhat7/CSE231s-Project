@@ -2,7 +2,6 @@
 #include <cmath>
 using namespace std;
 
-// ===== types.h (temporary) =====
 class Complex {
 public:
     float re = 0;
@@ -16,8 +15,6 @@ public:
     Complex data[100][100];
 };
 
-// ===== basic_ops.h =====
-// result = a + b, returns false if sizes differ
 bool addMatrices(const Matrix& a, const Matrix& b, Matrix& result) {
     if (a.rows != b.rows || a.cols != b.cols) return false;
     result.rows = a.rows;
@@ -31,7 +28,6 @@ bool addMatrices(const Matrix& a, const Matrix& b, Matrix& result) {
     return true;
 }
 
-// result = a - b, returns false if sizes differ
 bool subtractMatrices(const Matrix& a, const Matrix& b, Matrix& result) {
     if (a.rows != b.rows || a.cols != b.cols) return false;
     result.rows = a.rows;
@@ -45,10 +41,9 @@ bool subtractMatrices(const Matrix& a, const Matrix& b, Matrix& result) {
     return true;
 }
 
-// result = a * b, returns false if a.cols != b.rows
 bool multiplyMatrices(const Matrix& a, const Matrix& b, Matrix& result) {
     if (a.cols != b.rows) return false;
-    static Matrix temp; // so result may be the same object as a or b
+    static Matrix temp;
     temp.rows = a.rows;
     temp.cols = b.cols;
     for (int i = 0; i < a.rows; i++) {
@@ -68,9 +63,8 @@ bool multiplyMatrices(const Matrix& a, const Matrix& b, Matrix& result) {
     return true;
 }
 
-// result = transpose of a (any size)
 void transposeMatrix(const Matrix& a, Matrix& result) {
-    static Matrix temp; // so result may be the same object as a
+    static Matrix temp;
     temp.rows = a.cols;
     temp.cols = a.rows;
     for (int i = 0; i < a.rows; i++) {
@@ -81,7 +75,6 @@ void transposeMatrix(const Matrix& a, Matrix& result) {
     result = temp;
 }
 
-// ===== test =====
 static Matrix a, b, r, wide;
 
 void set(Matrix& m, int i, int j, float re, float im) {
@@ -98,7 +91,6 @@ void check(const char* name, bool ok) {
 }
 
 int main() {
-    // a = [1+i 2; 3 4]    b = [5 6; 7 8-i]
     a.rows = a.cols = b.rows = b.cols = 2;
     set(a, 0, 0, 1, 1); set(a, 0, 1, 2, 0); set(a, 1, 0, 3, 0); set(a, 1, 1, 4, 0);
     set(b, 0, 0, 5, 0); set(b, 0, 1, 6, 0); set(b, 1, 0, 7, 0); set(b, 1, 1, 8, -1);
